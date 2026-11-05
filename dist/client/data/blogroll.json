@@ -2,8 +2,15 @@
   {
     "name": "XBXyftx",
     "url": "https://xbxyftx.top/",
-    "description": "特别好的学长，我进入计算机世界的引路人。热爱鸿蒙、前端开发与 Vibe Coding，乐于分享技术经验。",
+    "description": "特别好的学长，我进入计算机世界的引路人。",
     "avatar": "/assets/friends/xbxyftx-logo.webp",
     "avatarAlt": "XBXyftx 的网站标志"
+  },
+  {
+    "name": "Blue Straggler Star",
+    "url": "https://chenzqi.github.io/",
+    "description": "超有审美的好好好同学。",
+    "avatar": "/assets/friends/chenzqi-avatar.webp",
+    "avatarAlt": "Blue Straggler Star 的博客头像"
   }
 ]
