@@ -211,6 +211,7 @@ function renderMusic(music) {
 
   const audio = createElement('audio', { src: music.audio });
   audio.preload = 'metadata';
+  audio.loop = true;
   const controls = createElement('div', { className: 'player-controls' });
   const play = createElement('button', { className: 'player-play', text: '▶' });
   play.type = 'button';
