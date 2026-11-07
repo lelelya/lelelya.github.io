@@ -2,5 +2,6 @@
   "repo": "lelelya/lelelya.github.io",
   "repoId": "R_kgDOUkL8Tw",
   "category": "General",
-  "categoryId": "DIC_kwDOUkL8T84DGOco"
+  "categoryId": "DIC_kwDOUkL8T84DGOco",
+  "theme": "/assets/giscus-theme.css"
 }

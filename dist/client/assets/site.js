@@ -34,6 +34,14 @@ const appendChildren = (parent, ...children) => {
   return parent;
 };
 
+const hostnameOf = (value) => {
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return String(value ?? '');
+  }
+};
+
 async function loadJson(file) {
   const response = await fetch(`/data/${file}`);
   if (!response.ok) throw new Error(`Unable to load ${file}`);
@@ -46,7 +54,7 @@ function renderProfile(profile) {
   const picture = createElement('div', { className: 'profile-pic' });
   picture.append(createElement('img', { src: profile.avatar, alt: profile.avatarAlt }));
   const speech = createElement('div', { className: 'speech' });
-  profile.greeting.forEach((line, index) => {
+  (profile.greeting || []).forEach((line, index) => {
     if (index) speech.append(document.createElement('br'));
     speech.append(document.createTextNode(line));
   });
@@ -55,13 +63,13 @@ function renderProfile(profile) {
   const info = createElement('div', { className: 'profile-info' });
   info.append(createElement('h2', { text: `♡ ${profile.name}` }));
   const interests = createElement('ul');
-  profile.interests.forEach((interest) => interests.append(createElement('li', { text: interest })));
+  (profile.interests || []).forEach((interest) => interests.append(createElement('li', { text: interest })));
   appendChildren(info, interests);
 
   const linkBox = createElement('div', { className: 'link-box' });
   linkBox.append(createElement('strong', { text: '♡ LINK' }));
   const links = createElement('div', { className: 'profile-links' });
-  profile.links.forEach((link) => {
+  (profile.links || []).forEach((link) => {
     if (link.action === 'blogroll') {
       const button = createElement('button', { className: 'blogroll-button', text: link.label });
       button.type = 'button';
@@ -108,7 +116,7 @@ function renderProjects(items) {
   container.replaceChildren(...items.map((item) => {
     const details = createElement('div');
     const tags = createElement('div', { className: 'tiny-tags' });
-    item.tags.forEach((tag) => tags.append(createElement('span', { text: tag })));
+    (item.tags || []).forEach((tag) => tags.append(createElement('span', { text: tag })));
     appendChildren(details, createElement('h3', { text: item.name }), createElement('p', { text: item.description }), tags);
     return appendChildren(
       createElement(item.url ? 'a' : 'div', { className: 'project-line', href: item.url }),
@@ -184,7 +192,7 @@ function renderBlogroll(items) {
       copy,
       createElement('strong', { text: `${item.name} ↗` }),
       createElement('p', { text: item.description }),
-      createElement('small', { text: new URL(item.url).hostname })
+      createElement('small', { text: hostnameOf(item.url) })
     );
     return appendChildren(card, avatar, copy);
   }));
@@ -281,6 +289,9 @@ function initializeSearch() {
   if (!form || !input || !results) return;
 
   let index = [];
+  let indexPromise = null;
+  let indexFailed = false;
+  let queryToken = 0;
   let matches = [];
   let activeIndex = -1;
   const typeLabels = { diary: 'Diary', notes: 'Study Note', project: 'Project', page: 'Page' };
@@ -297,13 +308,31 @@ function initializeSearch() {
     links.forEach((link, itemIndex) => link.setAttribute('aria-selected', String(itemIndex === activeIndex)));
     links[activeIndex].scrollIntoView({ block: 'nearest' });
   };
-  const draw = (query) => {
+  const loadIndex = () => {
+    indexPromise ??= loadJson('search-index.json')
+      .then((items) => {
+        index = Array.isArray(items) ? items : [];
+        return index;
+      })
+      .catch((error) => {
+        console.error(error);
+        indexFailed = true;
+        results.replaceChildren(createElement('p', { className: 'search-empty', text: 'search is temporarily unavailable' }));
+        results.hidden = false;
+        return index;
+      });
+    return indexPromise;
+  };
+  const draw = async (query) => {
+    const token = ++queryToken;
     const normalized = query.trim().toLocaleLowerCase();
     if (!normalized) {
       matches = [];
       close();
       return;
     }
+    await loadIndex();
+    if (token !== queryToken || indexFailed) return;
     matches = index.filter((item) => [item.title, item.text, ...(item.tags || [])]
       .join(' ')
       .toLocaleLowerCase()
@@ -328,10 +357,7 @@ function initializeSearch() {
     activeIndex = -1;
   };
 
-  loadJson('search-index.json').then((items) => { index = Array.isArray(items) ? items : []; }).catch((error) => {
-    console.error(error);
-    results.replaceChildren(createElement('p', { className: 'search-empty', text: 'search is temporarily unavailable' }));
-  });
+  input.addEventListener('focus', loadIndex, { once: true });
   input.addEventListener('input', () => draw(input.value));
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') { event.preventDefault(); setActive(activeIndex + 1); }
@@ -348,45 +374,61 @@ function initializeSearch() {
   });
 }
 
-async function initializeGuestbook() {
+function initializeGuestbook() {
   const container = document.querySelector('#guestbook-comments');
   if (!container) return;
-  try {
-    const config = await loadJson('guestbook.json');
-    if (!config.repo || !config.repoId || !config.category || !config.categoryId) {
-      throw new Error('Giscus is not configured');
+
+  const start = async () => {
+    try {
+      const config = await loadJson('guestbook.json');
+      if (!config.repo || !config.repoId || !config.category || !config.categoryId) {
+        throw new Error('Giscus is not configured');
+      }
+      container.replaceChildren();
+      const configuredTheme = typeof config.theme === 'string' && config.theme ? config.theme : 'light';
+      const theme = configuredTheme.startsWith('/') ? new URL(configuredTheme, location.href).href : configuredTheme;
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      Object.entries({
+        repo: config.repo,
+        'repo-id': config.repoId,
+        category: config.category,
+        'category-id': config.categoryId,
+        mapping: 'specific',
+        term: 'guestbook',
+        strict: '0',
+        reactionsEnabled: '1',
+        emitMetadata: '0',
+        inputPosition: 'top',
+        theme,
+        lang: 'zh-CN',
+        loading: 'lazy'
+      }).forEach(([key, value]) => { script.setAttribute(`data-${key}`, value); });
+      container.append(script);
+    } catch (error) {
+      console.error(error);
+      container.replaceChildren(
+        appendChildren(
+          createElement('div', { className: 'guestbook-empty' }),
+          createElement('p', { text: 'guestbook is being connected...' }),
+          createElement('small', { text: 'GitHub login will be required to leave a message ♡' })
+        )
+      );
     }
-    container.replaceChildren();
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    Object.entries({
-      repo: config.repo,
-      'repo-id': config.repoId,
-      category: config.category,
-      'category-id': config.categoryId,
-      mapping: 'specific',
-      term: 'guestbook',
-      strict: '0',
-      reactionsEnabled: '1',
-      emitMetadata: '0',
-      inputPosition: 'top',
-      theme: 'light',
-      lang: 'zh-CN',
-      loading: 'lazy'
-    }).forEach(([key, value]) => { script.dataset[key] = value; });
-    container.append(script);
-  } catch (error) {
-    console.error(error);
-    container.replaceChildren(
-      appendChildren(
-        createElement('div', { className: 'guestbook-empty' }),
-        createElement('p', { text: 'guestbook is being connected...' }),
-        createElement('small', { text: 'GitHub login will be required to leave a message ♡' })
-      )
-    );
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    start();
+    return;
   }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    start();
+  }, { rootMargin: '200px' });
+  observer.observe(container);
 }
 
 function showLoadError(containerId) {

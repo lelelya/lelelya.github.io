@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lelelya.github.io/sitemap.xml

@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node scripts/build-content.mjs",
     "build:pages": "npm run build && node scripts/prepare-github-pages.mjs",
+    "check:site": "node scripts/check-site.mjs",
     "db:generate": "drizzle-kit generate",
     "check:worker": "node scripts/check-worker.mjs"
   },

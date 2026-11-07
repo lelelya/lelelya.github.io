@@ -12,6 +12,10 @@ const contentRoot = path.join(root, 'content');
 const outputRoot = path.join(root, 'dist', 'client');
 const manifestPath = path.join(outputRoot, 'data', 'article-build-manifest.json');
 const generatedMarker = '<!-- Generated from content/*.md by scripts/build-content.mjs. -->';
+const siteUrl = 'https://lelelya.github.io';
+const siteTitle = "Lelelya's Blog";
+const siteDescription = 'lele 的粉色个人互联网角落：算法、AI、项目与生活记录。';
+const ogImage = `${siteUrl}/assets/og-cover.png`;
 const sections = ['diary', 'notes'];
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const generatedPathPattern = /^(?:diary|notes)\/[a-z0-9-]+\/index\.html$/;
@@ -33,6 +37,10 @@ const markdown = new MarkdownIt({
 });
 
 const escapeHtml = (value) => markdown.utils.escapeHtml(String(value));
+
+const xmlEscape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
+}[char]));
 
 function stripMarkdown(value) {
   return value
@@ -88,8 +96,11 @@ function renderArticle(article, template) {
   const label = article.type === 'diary' ? 'Diary' : 'Study Note';
   const listUrl = `/${article.type}/`;
   const tags = article.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('');
+  const description = stripMarkdown(article.body).slice(0, 110) || article.title;
   return `${generatedMarker}\n${template
-    .replaceAll('{{DESCRIPTION}}', escapeHtml(article.title))
+    .replaceAll('{{DESCRIPTION}}', escapeHtml(description))
+    .replaceAll('{{CANONICAL}}', `${siteUrl}${article.url}`)
+    .replaceAll('{{OG_IMAGE}}', ogImage)
     .replaceAll('{{TITLE}}', escapeHtml(article.title))
     .replaceAll('{{DATE}}', escapeHtml(article.date))
     .replaceAll('{{TYPE_LABEL}}', label)
@@ -165,6 +176,53 @@ async function main() {
     await writeFile(path.join(outputRoot, 'data', `${section}.json`), `${JSON.stringify(items, null, 2)}\n`, 'utf8');
   }
   await writeFile(manifestPath, `${JSON.stringify(nextPages, null, 2)}\n`, 'utf8');
+
+  const latestDate = (type) => articles.find((article) => article.type === type)?.date ?? '';
+  const sitemapEntries = [
+    { loc: '/', lastmod: articles[0]?.date ?? '' },
+    { loc: '/diary/', lastmod: latestDate('diary') },
+    { loc: '/notes/', lastmod: latestDate('notes') },
+    { loc: '/projects/', lastmod: '' },
+    ...articles.map((article) => ({ loc: article.url, lastmod: article.date }))
+  ];
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...sitemapEntries.map(({ loc, lastmod }) => `  <url><loc>${siteUrl}${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`),
+    '</urlset>',
+    ''
+  ].join('\n');
+  await writeFile(path.join(outputRoot, 'sitemap.xml'), sitemap, 'utf8');
+
+  const feedItems = articles.slice(0, 20).map((article) => {
+    const url = `${siteUrl}${article.url}`;
+    return [
+      '    <item>',
+      `      <title>${xmlEscape(article.title)}</title>`,
+      `      <link>${url}</link>`,
+      `      <guid isPermaLink="true">${url}</guid>`,
+      `      <pubDate>${new Date(`${article.date}T00:00:00Z`).toUTCString()}</pubDate>`,
+      ...article.tags.map((tag) => `      <category>${xmlEscape(tag)}</category>`),
+      `      <description>${xmlEscape(stripMarkdown(article.body).slice(0, 240))}</description>`,
+      '    </item>'
+    ].join('\n');
+  });
+  const feed = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${xmlEscape(siteTitle)}</title>`,
+    `    <link>${siteUrl}/</link>`,
+    `    <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml"/>`,
+    `    <description>${xmlEscape(siteDescription)}</description>`,
+    '    <language>zh-CN</language>',
+    ...(articles[0] ? [`    <lastBuildDate>${new Date(`${articles[0].date}T00:00:00Z`).toUTCString()}</lastBuildDate>`] : []),
+    ...feedItems,
+    '  </channel>',
+    '</rss>',
+    ''
+  ].join('\n');
+  await writeFile(path.join(outputRoot, 'feed.xml'), feed, 'utf8');
 
   const projects = JSON.parse(await readFile(path.join(outputRoot, 'data', 'projects.json'), 'utf8'));
   const searchIndex = [

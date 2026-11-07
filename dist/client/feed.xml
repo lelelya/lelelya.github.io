@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lelelya&apos;s Blog</title>
+    <link>https://lelelya.github.io/</link>
+    <atom:link href="https://lelelya.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>lele 的粉色个人互联网角落：算法、AI、项目与生活记录。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Tue, 22 Sep 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现</title>
+      <link>https://lelelya.github.io/notes/rope-reference-1/</link>
+      <guid isPermaLink="true">https://lelelya.github.io/notes/rope-reference-1/</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+      <category>RoPE</category>
+      <category>PyTorch</category>
+      <category>算子</category>
+      <description>在阅读这篇笔记之前，我得对其他人或者未来的我声明：也许你觉得我记下来的东西有点蠢，但请不要嘲笑我……(つД)ノ 这些对 2026.9.22 的我来说已经很难了口牙。 看到 AI 算子开发与性能优化的挑战赛报名通知的时候，我发现我连算子是什么都不知道。那就只好现在开始学了！再借此写个和学习有关的文章放到博客上，说不定还能混入某社团，对的对的。 一、环境准备 这次学习的目标是尝试实现 RoPE（Rotary Position Embedding，旋转位置编码），并为之后使用 As</description>
+    </item>
+  </channel>
+</rss>

@@ -3,5 +3,4 @@ node_modules/
 outputs/
 work/
 dist/pages/
-dist/assets/lelelya-blog-wordmark.png
-dist/assets/lelelya-blog-wordmark-v2.png
+*.zip

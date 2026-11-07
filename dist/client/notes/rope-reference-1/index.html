@@ -4,9 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现">
-  <title>RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现｜Lelelya's Blog</title>
+  <meta name="description" content="在阅读这篇笔记之前，我得对其他人或者未来的我声明：也许你觉得我记下来的东西有点蠢，但请不要嘲笑我……(つД)ノ 这些对 2026.9.22 的我来说已经很难了口牙。 看到 AI 算子开发与性能优化的挑战赛报名通知的时候，">
+  <link rel="canonical" href="https://lelelya.github.io/notes/rope-reference-1/">
+  <meta name="theme-color" content="#fff6fa">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Lelelya's Blog">
+  <meta property="og:title" content="RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现">
+  <meta property="og:description" content="在阅读这篇笔记之前，我得对其他人或者未来的我声明：也许你觉得我记下来的东西有点蠢，但请不要嘲笑我……(つД)ノ 这些对 2026.9.22 的我来说已经很难了口牙。 看到 AI 算子开发与性能优化的挑战赛报名通知的时候，">
+  <meta property="og:url" content="https://lelelya.github.io/notes/rope-reference-1/">
+  <meta property="og:image" content="https://lelelya.github.io/assets/og-cover.png">
+  <meta property="article:published_time" content="2026-09-22">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现">
+  <meta name="twitter:description" content="在阅读这篇笔记之前，我得对其他人或者未来的我声明：也许你觉得我记下来的东西有点蠢，但请不要嘲笑我……(つД)ノ 这些对 2026.9.22 的我来说已经很难了口牙。 看到 AI 算子开发与性能优化的挑战赛报名通知的时候，">
+  <meta name="twitter:image" content="https://lelelya.github.io/assets/og-cover.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff0f5'/%3E%3Cpath d='M32 49S12 38 12 23c0-10 13-14 20-5 7-9 20-5 20 5 0 15-20 26-20 26Z' fill='%23e977a1'/%3E%3C/svg%3E">
+  <link rel="alternate" type="application/rss+xml" title="Lelelya's Blog" href="/feed.xml">
   <link rel="stylesheet" href="/assets/site.css">
+  <title>RoPE 算子学习笔记（一）：从公式到 PyTorch Reference 实现｜Lelelya's Blog</title>
 </head>
 <body class="article-page">
   <a class="skip" href="#main">跳到正文</a>
