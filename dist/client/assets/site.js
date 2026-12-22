@@ -86,10 +86,37 @@ function renderProfile(profile) {
 function renderIntroduction(profile) {
   const container = document.querySelector('#introduction-content');
   const introduction = profile.introduction;
+  const divider = appendChildren(
+    createElement('div', { className: 'jelly-divider' }),
+    createElement('span', { className: 'jelly-bubble-trail' }),
+    createElement('img', {
+      className: 'jelly-divider-sprite',
+      src: '/assets/pixel-jellyfish-divider.png',
+      alt: ''
+    })
+  );
+  divider.setAttribute('aria-hidden', 'true');
+
+  const quote = introduction.quote?.text
+    ? appendChildren(
+      createElement('figure', { className: 'welcome-quote' }),
+      createElement('blockquote', { text: introduction.quote.text }),
+      introduction.quote.author
+        ? createElement('figcaption', { text: `— ${introduction.quote.author}` })
+        : null
+    )
+    : null;
+
   container.replaceChildren(
-    createElement('h1', { text: introduction.title }),
-    createElement('p', { text: introduction.text }),
-    createElement('p', { className: 'welcome-sign', text: introduction.signature })
+    ...[
+      createElement('h1', { text: introduction.title }),
+      createElement('p', { className: 'welcome-copy', text: introduction.text }),
+      introduction.signature
+        ? createElement('p', { className: 'welcome-sign', text: introduction.signature })
+        : null,
+      quote,
+      divider
+    ].filter(Boolean)
   );
 }
 
@@ -129,16 +156,43 @@ function renderProjects(items) {
 
 function renderNotes(items) {
   const container = document.querySelector('#notes-list');
+  const toolbar = appendChildren(
+    createElement('div', { className: 'app-toolbar explorer-toolbar' }),
+    createElement('span', { className: 'toolbar-nav', text: '←  ↑' }),
+    createElement('span', { className: 'toolbar-path', text: 'C:\\Lelelya\\Notes' })
+  );
+  toolbar.setAttribute('aria-hidden', 'true');
+
+  const tree = createElement('aside', { className: 'notes-tree' });
+  tree.setAttribute('aria-label', '笔记文件夹');
+  tree.append(createElement('strong', { text: 'Folders' }), createElement('span', { text: '▾ Study Notes' }));
+  const folders = [...new Set(items.flatMap((item) => item.tags || []))].slice(0, 2);
+  (folders.length ? folders : ['Unsorted']).forEach((folder) => {
+    tree.append(createElement('span', { className: 'notes-folder', text: `　▱ ${folder}` }));
+  });
+
+  const files = createElement('div', { className: 'notes-files' });
+  files.append(appendChildren(
+    createElement('div', { className: 'notes-file-head' }),
+    createElement('span', { text: 'Name' }),
+    createElement('span', { text: 'Date modified' })
+  ));
   if (!items.length) {
-    container.replaceChildren(createElement('p', { className: 'content-empty', text: 'no notes yet...' }));
-    return;
+    files.append(createElement('p', { className: 'content-empty', text: 'this folder is empty...' }));
+  } else {
+    files.append(...items.slice(0, 3).map((item) => appendChildren(
+      createElement(item.url ? 'a' : 'div', { className: 'desk-line note-file', href: item.url }),
+      createElement('span', { className: 'note-file-icon', text: '▱' }),
+      createElement('span', { className: 'note-file-name', text: item.title }),
+      createElement('time', { text: item.date })
+    )));
   }
-  container.replaceChildren(...items.slice(0, 3).map((item) => appendChildren(
-    createElement(item.url ? 'a' : 'div', { className: 'desk-line', href: item.url }),
-    createElement('span', { text: item.tags?.length ? `▱ ${item.tags[0]}` : '▱' }),
-    createElement('span', { text: item.title }),
-    createElement('time', { text: item.date })
-  )));
+
+  container.replaceChildren(toolbar, appendChildren(
+    createElement('div', { className: 'notes-explorer' }),
+    tree,
+    files
+  ));
 }
 
 function renderProjectPage(items) {
@@ -205,6 +259,7 @@ function renderMusic(music) {
     cover.append(createElement('img', { src: music.cover, alt: music.coverAlt || '' }));
   } else {
     cover.textContent = '♫';
+    cover.classList.add('is-placeholder');
     cover.setAttribute('aria-hidden', 'true');
   }
   const info = createElement('div', { className: 'player-info' });
@@ -385,8 +440,11 @@ function initializeGuestbook() {
         throw new Error('Giscus is not configured');
       }
       container.replaceChildren();
-      const configuredTheme = typeof config.theme === 'string' && config.theme ? config.theme : 'light';
-      const theme = configuredTheme.startsWith('/') ? new URL(configuredTheme, location.href).href : configuredTheme;
+      let theme = typeof config.theme === 'string' && config.theme ? config.theme : 'light';
+      if (theme.startsWith('/')) {
+        // Giscus loads the stylesheet from its HTTPS iframe.
+        theme = location.protocol === 'https:' ? new URL(theme, location.href).href : 'light';
+      }
       const script = document.createElement('script');
       script.src = 'https://giscus.app/client.js';
       script.async = true;

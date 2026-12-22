@@ -20,7 +20,7 @@
 @media(max-width:900px){.masthead{grid-template-columns:60px 1fr 60px}.hanging{font-size:1.8rem}.desk-nav{margin:0}.workspace{grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"nav nav" "side welcome" "side diary" "player projects" "notes guestbook"}.home-note{display:none}}
 @media(max-width:700px){.desk{width:100%;margin:0;border-inline:0}.systembar{font-size:.67rem}.masthead{height:76px;grid-template-columns:1fr 52px;padding:8px 12px}.hanging{display:none}.masthead-mascot{width:48px;height:48px}.desk-nav{margin:0;grid-template-columns:repeat(4,1fr);height:auto}.desk-nav a{min-height:38px}.workspace{padding:0 10px 10px;grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"nav" "welcome" "side" "diary" "projects" "notes" "guestbook" "player"}.workspace>.desk-window{height:auto}.profile-top{grid-template-columns:90px 1fr}.profile-pic{height:96px}.profile-pic img{width:88px;height:88px}.bottom-bar{position:static}.site-lockup strong{font-size:2.8rem}.site-lockup span{font-size:.85rem}}
 .panel-add{display:inline-grid;place-items:center;min-width:28px;min-height:26px;padding:0 5px;border:1px solid #e57aa5;background:#fff9fc;color:#b53f70;cursor:pointer;font:700 1.1rem/1 var(--mono)}.panel-add:hover{background:#ffe1ec}.content-empty{margin:0;padding:24px 14px;text-align:center;color:#9b6a7f;font:600 .9rem/1.5 var(--mono)}.project-canvas>.content-empty{grid-column:1/-1}.files>.content-empty{padding:32px 14px}.guestbook-empty{min-height:0;height:calc(100% - 34px);padding:8px 12px;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center}.guestbook-empty p{margin:0;font:600 .9rem/1.5 var(--mono);color:#9b6a7f}.guestbook-empty button{padding:5px 12px;border:1px solid #e5a5bd;background:#fff1f6;color:#9b6a7f;font:600 .82rem/1.3 var(--mono);cursor:not-allowed}.guestbook-empty small{font-size:.78rem;color:#9b6a7f}.content-guide{width:min(360px,calc(100% - 32px));padding:18px 22px 22px;border:1px solid #e57aa5;background:#fffafd;color:#5a2d42;box-shadow:5px 5px 0 #ffd1e1}.content-guide::backdrop{background:rgba(71,29,49,.35)}.content-guide form{text-align:right}.content-guide form button{border:0;background:none;color:#b53f70;cursor:pointer;font-size:1.3rem}.content-guide h2{margin:0 0 10px;color:#b53f70;font:700 1.1rem/1.3 var(--mono)}.content-guide p{margin:0;font-size:.9rem;line-height:1.6}@media(max-width:900px){.guestbook-empty{min-height:124px}}
-@media(min-width:901px){.desk{height:100vh;min-height:750px}.workspace{flex:1 1 auto;min-height:0;grid-template-rows:38px minmax(200px,1.15fr) minmax(170px,1fr) minmax(155px,.95fr)}.welcome-panel{width:calc(100% - 52px);justify-self:start}.projects-panel{width:calc(100% + 50px);margin-left:-50px;position:relative;z-index:1}}
+@media(min-width:901px){.desk{height:100vh;min-height:750px}.workspace{flex:1 1 auto;min-height:0;grid-template-rows:38px minmax(220px,1.7fr) minmax(170px,1fr) minmax(155px,.95fr)}.welcome-panel{width:calc(100% - 52px);justify-self:start}.projects-panel{width:calc(100% + 50px);margin-left:-50px;position:relative;z-index:1}}
 .desk{display:flex;flex-direction:column}.bottom-bar{margin-top:auto}
 .profile-panel{position:relative;z-index:2;overflow:visible}.profile-top{grid-template-columns:144px minmax(0,1fr);gap:8px}.profile-pic{width:132px;height:132px;margin:6px;overflow:hidden}.profile-pic img{display:block;width:100%;height:100%;object-fit:cover}.speech{width:98px;transform:translateX(16px)}.profile-info{padding-top:7px}
 @media(max-width:700px){.profile-top{grid-template-columns:132px minmax(0,1fr)}.profile-pic{width:120px;height:120px}.profile-pic img{width:100%;height:100%}.speech{width:auto;transform:none}}
@@ -191,3 +191,415 @@
 @media(max-width:420px){.system-actions{display:none}.systembar{font-size:.64rem}}
 @media(max-width:900px){.desk-search{grid-template-columns:auto minmax(0,1fr)}.guestbook-body{min-height:285px}}
 @media(max-width:700px){.desk-search{height:auto;min-height:42px;grid-template-columns:1fr;padding:6px;gap:4px}.desk-search>label{font-size:.66rem}.search-results{top:100%;width:100%}.guestbook-body{height:auto}}
+
+/* A jellyfish draws a tidy bubble divider beneath the introduction. */
+.welcome-panel{padding-bottom:10px}
+.welcome-panel>.jelly-divider{
+  position:relative;
+  width:100%;
+  height:44px;
+  flex:0 0 44px;
+  margin-top:3px;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:4;
+}
+.jelly-bubble-trail{
+  position:absolute;
+  left:2px;
+  top:50%;
+  width:calc(100% - 50px);
+  height:12px;
+  transform:translateY(-50%);
+  background:radial-gradient(circle at center,transparent 34%,#e98eb2 38% 55%,transparent 60%) 0 50%/16px 12px repeat-x;
+  clip-path:inset(0 100% 0 0);
+  opacity:0;
+  animation:jelly-bubble-line 11s linear infinite;
+}
+.jelly-divider-sprite{
+  position:absolute;
+  left:-50px;
+  top:50%;
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  transform:translateY(-50%);
+  opacity:0;
+  animation:jelly-divider-crossing 11s linear infinite;
+}
+@keyframes jelly-divider-crossing{
+  0%{left:-50px;opacity:0}
+  5%{opacity:1}
+  78%{left:calc(100% - 48px);opacity:1}
+  88%{left:calc(100% - 48px);opacity:1}
+  94%,100%{left:calc(100% - 48px);opacity:0}
+}
+@keyframes jelly-bubble-line{
+  0%{clip-path:inset(0 100% 0 0);opacity:0}
+  5%{opacity:1}
+  78%{clip-path:inset(0 0 0 0);opacity:1}
+  88%{clip-path:inset(0 0 0 0);opacity:1}
+  94%,100%{clip-path:inset(0 0 0 0);opacity:0}
+}
+@media(max-width:700px){
+  .welcome-panel>.jelly-divider{height:40px;flex-basis:40px}
+  .jelly-divider-sprite{width:44px;height:44px}
+  .jelly-bubble-trail{width:calc(100% - 46px);background-size:14px 10px}
+  @keyframes jelly-divider-crossing{
+    0%{left:-46px;opacity:0}
+    5%{opacity:1}
+    78%{left:calc(100% - 44px);opacity:1}
+    88%{left:calc(100% - 44px);opacity:1}
+    94%,100%{left:calc(100% - 44px);opacity:0}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .jelly-bubble-trail{clip-path:none;opacity:1}
+  .jelly-divider-sprite{left:auto;right:0;opacity:1}
+}
+
+/* Introduction card: a short centered note that closes with an epigraph. */
+.welcome-panel{background:transparent;padding:20px 24px 60px}
+@media(min-width:901px){
+  .welcome-panel{max-width:620px;justify-self:center;margin-right:52px}
+}
+.welcome-panel::after{
+  inset:-12px -16px 8px;
+  background:
+    url('/assets/welcome-paper-frame-wide.webp') center/100% 100% no-repeat,
+    linear-gradient(#fffdfe,#fffdfe) center 46%/93.2% 64.2% no-repeat;
+}
+.welcome-panel h1{font-size:1.78rem;margin:0 0 14px}
+.welcome-panel p{margin:0 auto;max-width:720px;font-size:1.02rem;line-height:1.58}
+.welcome-copy{text-align:center;text-wrap:balance}
+.welcome-panel p.welcome-sign{
+  margin:6px 0 0;
+  text-align:right;
+  font:italic 700 .9rem/1.25 var(--display);
+  color:#b34b75;
+}
+.welcome-quote{margin:20px auto 0;text-align:center}
+.welcome-quote::before{
+  content:"";
+  display:block;
+  width:80px;
+  height:1px;
+  margin:0 auto 9px;
+  background:linear-gradient(90deg,transparent,#e79dbb 20%,#e79dbb 80%,transparent);
+}
+.welcome-quote blockquote{
+  margin:0;
+  padding:0;
+  border:0;
+  color:#a63f68;
+  font:italic 400 1.22rem/1.45 var(--display);
+  text-wrap:balance;
+}
+.welcome-quote figcaption{
+  margin-top:7px;
+  color:#b8698d;
+  font:600 .66rem/1 var(--mono);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+/* The jellyfish swims below the paper, not inside it. */
+.welcome-panel>.jelly-divider{
+  position:absolute;
+  left:24px;
+  right:24px;
+  bottom:6px;
+  width:auto;
+  height:44px;
+  margin:0;
+}
+/* Medium-height screens: keep the note inside the paper. */
+@media(min-width:901px) and (max-height:900px){
+  .welcome-panel{padding:16px 24px 56px}
+  .welcome-panel h1{font-size:1.5rem;margin-bottom:10px}
+  .welcome-panel p{font-size:.86rem;line-height:1.5}
+  .welcome-panel p.welcome-sign{font-size:.82rem;margin-top:4px}
+  .welcome-quote{margin-top:14px}
+  .welcome-quote::before{width:64px;margin-bottom:7px}
+  .welcome-quote blockquote{font-size:.94rem;line-height:1.4}
+  .welcome-quote figcaption{font-size:.58rem;margin-top:5px}
+  .welcome-panel>.jelly-divider{height:32px;bottom:4px}
+  .jelly-divider-sprite{width:32px;height:32px;left:-34px}
+  @keyframes jelly-divider-crossing{
+    0%{left:-34px;opacity:0}
+    5%{opacity:1}
+    78%{left:calc(100% - 32px);opacity:1}
+    88%{left:calc(100% - 32px);opacity:1}
+    94%,100%{left:calc(100% - 32px);opacity:0}
+  }
+}
+/* Very short screens. */
+@media(min-width:901px) and (max-height:820px){
+  .welcome-panel{padding:12px 24px 48px}
+  .welcome-panel h1{font-size:1.32rem;margin-bottom:8px}
+  .welcome-panel p{font-size:.76rem;line-height:1.45}
+  .welcome-panel p.welcome-sign{font-size:.74rem;margin-top:2px}
+  .welcome-quote{margin-top:10px}
+  .welcome-quote::before{width:48px;margin-bottom:5px}
+  .welcome-quote blockquote{font-size:.84rem;line-height:1.36}
+  .welcome-quote figcaption{font-size:.54rem;margin-top:4px}
+}
+/* Narrow desktop columns: ease the type down so the note still fits. */
+@media(min-width:901px) and (max-width:1180px) and (min-height:821px){
+  .welcome-panel h1{font-size:1.42rem;margin-bottom:10px}
+  .welcome-panel p{font-size:.8rem;line-height:1.5}
+  .welcome-quote{margin-top:12px}
+  .welcome-quote::before{width:56px;margin-bottom:6px}
+  .welcome-quote blockquote{font-size:.9rem;line-height:1.4}
+  .welcome-quote figcaption{font-size:.56rem;margin-top:5px}
+}
+/* Stacked layouts: the paper frame keeps its thick border, so pad like it does. */
+@media(max-width:900px){
+  .welcome-panel{padding:clamp(56px,15vw,96px) 24px calc(clamp(56px,15vw,96px) + 40px)}
+  .welcome-panel::after{inset:-8px -10px 8px}
+  .welcome-panel h1{font-size:clamp(1.45rem,4.6vw,1.7rem);margin-bottom:10px}
+  .welcome-panel p{font-size:.88rem;line-height:1.52}
+  .welcome-quote{margin-top:12px}
+  .welcome-quote::before{width:56px;margin-bottom:6px}
+  .welcome-quote blockquote{font-size:.94rem;line-height:1.4}
+  .welcome-quote figcaption{font-size:.58rem;margin-top:5px}
+}
+@media(max-width:700px){
+  .welcome-panel>.jelly-divider{left:16px;right:16px;height:40px;bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .welcome-panel>.jelly-divider .jelly-divider-sprite{left:auto;right:0;opacity:1}
+}
+
+/* The taskbar's system tray: a human disclaimer instead of a fake Start menu. */
+.bottom-bar{gap:14px}
+.tray-note{
+  flex:0 1 auto;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  color:#b5688a;
+  font-size:.7rem;
+  letter-spacing:.02em;
+}
+@media(max-width:700px){
+  .bottom-bar{padding:0 12px}
+}
+
+/* Phase one: the homepage modules share one application-window language. */
+.app-window{
+  --app-accent:#d96f9d;
+  --app-accent-soft:#f5bad0;
+  --app-chrome-top:#fff2f7;
+  --app-chrome-bottom:#ffdce9;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  background:#fffafd;
+  color:#643348;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);
+}
+.app-window>.titlebar{
+  flex:0 0 32px;
+  min-height:32px;
+  padding:3px 6px 3px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid var(--app-accent);
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 4px),
+    linear-gradient(var(--app-chrome-top),var(--app-chrome-bottom));
+  color:#9d3d66;
+  font:700 .7rem/1 var(--mono);
+  letter-spacing:.015em;
+  overflow:hidden;
+}
+.app-title,.titlebar-actions{min-width:0;display:flex;align-items:center;gap:6px}
+.app-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app-title a{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit}
+.app-icon{width:17px;height:17px;display:inline-grid;place-items:center;border:1px solid var(--app-accent-soft);background:#fff9fc;color:#bd4d79;font-size:.7rem}
+.window-controls{flex:0 0 auto;padding-left:5px;color:#aa4c72;font:700 .68rem/1 var(--mono);letter-spacing:.13em;white-space:nowrap}
+.titlebar-actions{flex:0 0 auto}
+.app-window .panel-add{min-width:22px;min-height:21px;padding:0 3px;border-color:var(--app-accent-soft);background:#fff9fc;font-size:.9rem}
+.app-statusbar{
+  flex:0 0 24px;
+  min-height:24px;
+  padding:5px 8px;
+  border-top:1px solid var(--app-accent-soft);
+  background:linear-gradient(#fff7fa,#ffe8f1);
+  color:#a65d7d;
+  font:600 .6rem/1.2 var(--mono);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Keep the desktop cohesive: secondary apps share quiet chrome and hierarchy. */
+.app-window:not(.app-about){
+  --app-accent:#d5799d;
+  --app-accent-soft:#edbfd0;
+  --app-chrome-top:#fff7fa;
+  --app-chrome-bottom:#fbe5ed;
+}
+.app-window:not(.app-about)>.titlebar{
+  border-bottom-color:#e4a8bf;
+  background:linear-gradient(#fff7fa,#fbe5ed);
+  color:#8d4b67;
+}
+.app-window:not(.app-about) .app-icon{
+  width:15px;
+  border-color:transparent;
+  background:transparent;
+  color:#bd5d83;
+}
+.app-window:not(.app-about) .window-controls{color:#b97892}
+.app-window:not(.app-about)>.app-statusbar{
+  flex-basis:20px;
+  min-height:20px;
+  padding:4px 8px;
+  border-top-color:#eed3dd;
+  background:#fff8fb;
+  color:#b07a90;
+  font-size:.55rem;
+  font-weight:500;
+}
+
+/* About: a compact user-properties window, not a social profile card. */
+.app-about{--app-accent:#d5749e;--app-accent-soft:#efb0c9}
+.app-about #profile-content{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;background:linear-gradient(180deg,#fffafd,#fff5f9)}
+.app-about .profile-top{grid-template-columns:118px minmax(0,1fr);padding:10px 8px 7px;background:linear-gradient(90deg,#fff6fa,#fffafd)}
+.app-about .profile-pic{width:110px;height:110px;margin:2px;border-color:#dda0ba;background:#fff;box-shadow:inset 0 0 0 3px #ffe4ee}
+.app-about .speech{width:100%;min-width:0;height:80px;padding:17px 3px 7px 11px;background-size:175% 175%;font-size:.65rem;white-space:normal}
+.app-about .profile-info{position:relative;margin:2px 8px 8px;padding:30px 9px 9px;border:1px solid #e6aac1;background:#fffdfd}
+.app-about .profile-info::before{
+  content:"General　 Interests";
+  position:absolute;
+  left:7px;
+  top:-23px;
+  padding:5px 9px 4px;
+  border:1px solid #e6aac1;
+  border-bottom-color:#fffdfd;
+  background:#fffdfd;
+  color:#a85277;
+  font:600 .62rem/1 var(--mono);
+}
+.app-about .profile-info h2{font-size:1rem;color:#873653}
+.app-about .profile-info li{padding:2px 4px;border-bottom:1px dotted #efc5d5}
+.app-about .profile-info li:last-child{border-bottom:0}
+.app-about .link-box{margin:0 8px 10px;border-color:#e6aac1;background:#fff}
+.app-about .link-box strong{background:#fbe0ea;color:#9f4269}
+
+/* Diary: a lined notebook page inside the shared window chrome. */
+.app-diary{--app-accent:#dc7a9f;--app-accent-soft:#efb6cb;--app-chrome-bottom:#ffe0ea}
+.app-diary .desk-list{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  padding:10px 14px 8px 29px;
+  overflow:auto;
+  background:
+    linear-gradient(90deg,transparent 0 20px,rgba(224,118,157,.32) 21px,transparent 22px),
+    repeating-linear-gradient(#fffdfb 0 24px,#eed8df 25px,#fffdfb 26px);
+}
+.app-diary .desk-list::before{
+  content:none;
+}
+.app-diary .desk-list:has(.content-empty){overflow:hidden}
+.app-diary .desk-line{min-height:25px;padding:4px 0;border-bottom:0;font-family:Georgia,"Times New Roman",serif}
+.app-diary .desk-line time{font-family:var(--mono);font-size:.66rem}
+.app-diary .content-empty{padding:28px 10px;color:#a65b79;font:italic 600 .9rem/1.6 Georgia,"Times New Roman",serif}
+
+/* Programs: compact installed-software rows with an old control-panel feel. */
+.app-projects{--app-accent:#cb72a2;--app-accent-soft:#e9b6d1;--app-chrome-bottom:#f7dff0}
+.app-projects #project-list{position:relative;flex:1 1 auto;min-height:0;padding-top:0;overflow:auto;background:#fffafd}
+.app-projects #project-list::before{
+  content:none;
+}
+.app-projects .project-line{grid-template-columns:34px minmax(0,1fr) 18px;gap:8px;padding:8px 10px;border-bottom:1px solid #f1dce4;background:#fffdfd}
+.app-projects .project-line:hover{background:#fff0f6}
+.app-projects .project-thumb{height:32px;border-color:#dc9abb;background:#ffe9f2;font-size:1rem}
+.app-projects .project-line h3{font:.75rem/1.2 var(--mono);font-weight:700}
+.app-projects .project-line p{margin:2px 0;font-size:.65rem;line-height:1.3}
+.app-projects .tiny-tags span{padding:2px 5px;border-radius:0;font-size:.56rem}
+.app-projects .content-empty{height:100%;display:grid;place-items:center;padding:20px;background:linear-gradient(#fffdfd,#fff8fb);font-size:.78rem}
+
+/* Notes Explorer: path bar, folders and a file list, without changing navigation. */
+.app-explorer{--app-accent:#c56e9e;--app-accent-soft:#e3b0cc;--app-chrome-bottom:#f4dced}
+.app-explorer #notes-list{flex:1 1 auto;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.app-toolbar{flex:0 0 28px;min-height:28px;border-bottom:1px solid var(--app-accent-soft);background:#fff5fa;color:#955272;font:600 .6rem/1 var(--mono)}
+.app-explorer .app-toolbar{display:none}
+.explorer-toolbar{padding:4px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+.toolbar-nav{padding:4px 6px;border:1px solid #e3b0cc;background:#fff}
+.toolbar-path{min-width:0;padding:4px 7px;border:1px inset #efc6d7;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes-explorer{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:90px minmax(0,1fr);overflow:hidden}
+.notes-tree{padding:10px 7px;display:flex;flex-direction:column;gap:6px;border-right:1px solid #eed3dd;background:#fff7fa;color:#7d4960;font:600 .59rem/1.3 var(--mono);overflow:auto}
+.notes-tree strong{padding-bottom:5px;border-bottom:1px solid #f1dbe4;color:#9f4d73}
+.notes-folder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes-files{min-width:0;overflow:auto;background:#fff}
+.notes-file-head{display:none}
+.notes-files .note-file{grid-template-columns:18px minmax(0,1fr) auto;gap:6px;padding:9px 8px;border-bottom:1px solid #f1dce4;font-size:.65rem}
+.notes-files .note-file:hover{background:#ffeaf2}
+.note-file-icon{color:#c45c88}
+.note-file-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notes-files .content-empty{padding:22px 8px;font-size:.7rem}
+
+/* LeleAmp: a compact pink Winamp-inspired player, still using the real audio element. */
+.app-player{--app-accent:#c7648d;--app-accent-soft:#e5a7bf;--app-chrome-top:#fff0f6;--app-chrome-bottom:#f3c8d8;background:#f6dbe6}
+.app-player #music-player{flex:1 1 auto;min-height:0;padding:7px;background:#fffafd}
+.app-player .player-body{height:100%;min-height:0;padding:6px;grid-template-columns:50px minmax(0,1fr);gap:7px;border:1px solid #edbfd0;background:#fae8ef}
+.app-player .player-cover{position:relative;min-height:52px;border:1px solid #dda4ba;background:#f8dbe7;color:#a8446d;font-size:1.2rem;overflow:hidden}
+.app-player .player-cover.is-placeholder::after{content:"▂▅▃▆▄";position:absolute;left:4px;right:4px;bottom:4px;color:#d96591;font:700 .55rem/1 var(--mono);letter-spacing:.02em}
+.app-player .player-info{min-width:0;padding:4px 5px;border:0;background:transparent;color:#643348;font-size:.64rem}
+.app-player .player-info>strong{color:#873653;letter-spacing:.04em}
+.app-player .player-info>span{color:#a65d7d}
+.app-player .player-controls{grid-template-columns:23px minmax(0,1fr) 23px;gap:4px;margin-top:5px}
+.app-player .player-controls button{height:20px;border:1px outset #efbfd1;background:#fff6fa;color:#8f3f61;font-size:.58rem}
+.app-player .player-progress{height:11px;accent-color:#d96591}
+.app-player .player-time,.app-player .player-state{color:#a65d7d;font-size:.54rem}
+.app-player .app-statusbar{border-top-color:#eed3dd;background:#fff8fb;color:#b07a90}
+
+/* Guestbook: a mail-client reading/composer pane around Giscus. */
+.app-mail{--app-accent:#cd7195;--app-accent-soft:#e9aec4;--app-chrome-bottom:#f8dce7}
+.app-mail .guestbook-body{position:relative;flex:1 1 auto;height:auto;min-height:0;padding:7px 9px;overflow:auto;background:#fff3f8}
+.app-mail .guestbook-body::before{
+  content:none;
+}
+.app-mail .guestbook-loading,.app-mail .guestbook-empty{background:#fff3f8}
+
+/* Blogroll: the existing dialog reads as a small contacts client. */
+.app-contacts{padding:0 0 12px;border:1px solid #d990ae;background:#fffafd;box-shadow:4px 4px 0 rgba(184,75,117,.14)}
+.app-contacts>h2{min-height:34px;margin:0;padding:10px 44px 8px 10px;border-bottom:1px solid #ce7298;background:linear-gradient(#fff0f6,#ffdbe8);color:#9e4268;font:700 .72rem/1 var(--mono)}
+.app-contacts>form{position:absolute;right:8px;top:5px;z-index:2;height:auto}
+.app-contacts>form button{width:25px;height:23px;border:1px solid #e5a3bd;background:#fff8fb;font-size:.85rem;line-height:1}
+.app-contacts .blogroll-list{padding:10px 10px 0;position:relative;gap:0}
+.app-contacts .blogroll-list::before{
+  content:none;
+}
+.app-contacts .blogroll-card{position:relative;padding:8px;grid-template-columns:52px minmax(0,1fr);gap:9px;border-width:0 0 1px;box-shadow:none;background:#fff}
+.app-contacts .blogroll-card::after{content:"●";position:absolute;right:9px;top:10px;color:#8ccf9d;font-size:.58rem}
+.app-contacts .blogroll-card:hover{transform:none;background:#ffeef5}
+.app-contacts .blogroll-card img{width:52px;height:52px}
+.app-contacts .blogroll-card strong{padding-right:18px;font-size:.75rem}
+.app-contacts .blogroll-card p{margin:3px 0;font-size:.68rem;line-height:1.35}
+.app-contacts .blogroll-card small{font-size:.58rem}
+
+@media(max-width:900px){
+  .app-window>.titlebar{flex-basis:34px;min-height:34px}
+  .app-player .player-body{min-height:116px}
+}
+@media(max-width:700px){
+  .app-window{min-height:190px}
+  .app-about{min-height:0}
+  .app-statusbar{min-height:25px}
+  .app-diary .desk-list{min-height:150px}
+  .app-projects #project-list{min-height:150px}
+  .notes-explorer{grid-template-columns:1fr;min-height:150px}
+  .notes-tree{display:none}
+  .app-mail .guestbook-body{min-height:285px}
+  .window-controls{letter-spacing:.08em}
+  .app-about .profile-top{grid-template-columns:118px minmax(0,1fr)}
+}

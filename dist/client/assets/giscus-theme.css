@@ -68,10 +68,11 @@ main {
   --color-fg-default: #4a2436;
   --color-fg-muted: #7c5a68;
   --color-fg-subtle: #8a6b78;
-  --color-canvas-default: #fffafd;
-  --color-canvas-overlay: #fffafd;
-  --color-canvas-inset: #fff6fa;
-  --color-canvas-subtle: #fff0f5;
+  /* The host window supplies the pink backdrop. These are widget surfaces. */
+  --color-canvas-default: #fff;
+  --color-canvas-overlay: #fff;
+  --color-canvas-inset: #fff;
+  --color-canvas-subtle: #f8f8f8;
   --color-border-default: #f2c6d8;
   --color-border-muted: #f8dbe6;
   --color-neutral-muted: rgb(233 119 161 / 14%);

@@ -41,7 +41,7 @@
 
 ## 修改其他内容
 
-- `dist/client/data/profile.json`：昵称、头像、问候、兴趣、自我介绍和 Profile 链接。`Blogroll↗` 使用 `"action": "blogroll"` 打开友链弹窗；普通链接使用 `label` 和 `url`。
+- `dist/client/data/profile.json`：昵称、头像、问候、兴趣、自我介绍和 Profile 链接。`introduction.text` 是一整段自我介绍，居中显示、按卡片宽度自动折行，写在一行即可；`introduction.quote` 是下面的诗句，`text` 写正文、`author` 生成小字署名，删除整个 `quote` 字段就不显示诗句；`introduction.signature` 可选，填了会在简介下方显示落款。`Blogroll↗` 使用 `"action": "blogroll"` 打开友链弹窗；普通链接使用 `label` 和 `url`。
 - `dist/client/data/projects.json`：只添加真实项目；可填 `icon`、`name`、`description`、`tags` 和实际存在的 `url`。
 - `dist/client/data/music.json`：填写歌曲、歌手、封面和音频路径。音频文件放入 `dist/client/assets/audio/`，并确保你拥有公开播放权。
 - `dist/client/data/blogroll.json`：添加友链名称、网址、简介和头像路径。友链头像放入 `dist/client/assets/friends/`；页面会自动生成可点击的友链卡片。

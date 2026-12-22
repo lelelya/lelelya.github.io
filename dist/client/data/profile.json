@@ -6,8 +6,11 @@
   "interests": ["AI & robots", "science fiction", "R&B & pop love songs", "cute things"],
   "introduction": {
     "title": "Welcome to my site！♡",
-    "text": "I'm lele. This is a compilation of my interests, thoughts and projects. I'm especially interested in AI, algorithms and building cute things. I hope this little space can record my growth and also bring a bit of happiness to you. ♡",
-    "signature": "— lelelya"
+    "text": "Hello, I'm lelelya! A data science student, AI enthusiast and hopeless romantic. Making little things, dreaming big dreams, and learning as I go.",
+    "quote": {
+      "text": "“That Love is all there is, Is all we know of Love;”",
+      "author": "Emily Dickinson"
+    }
   },
   "links": [
     { "label": "Blogroll↗", "action": "blogroll" }
